@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
-import 'package:myportofolio_mobile/screens/project_form.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -58,13 +58,13 @@ class LeftDrawer extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
-            title: const Text('Add Project'),
+            title: const Text('Tambah Pengalaman'),
             onTap: () {
               ensureLoggedIn(context).then((ok) {
                 if (ok && context.mounted) {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const ProjectFormPage()),
+                    MaterialPageRoute(builder: (_) => const ExperienceFormPage()),
                   );
                 }
               });
