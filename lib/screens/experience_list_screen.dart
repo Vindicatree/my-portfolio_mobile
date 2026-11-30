@@ -29,7 +29,7 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Experiences')),
+    appBar: AppBar(title: const Text('Daftar Pengalaman')),
     drawer: const LeftDrawer(),
     body: FutureBuilder<List<Experience>>(
       future: _experiencesFuture,
