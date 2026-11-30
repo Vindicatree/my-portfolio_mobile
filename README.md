@@ -1,30 +1,46 @@
 # MyPortfolio Mobile
 
-Aplikasi portofolio pribadi sederhana yang dibuat dengan Flutter. Halaman utama menampilkan identitas pemilik serta kartu aksi untuk **Lihat Proyek**, **Tambah Proyek**, **Tambah Pendidikan**, dan **Logout**. Kartu **Tambah Pendidikan** membuka form pendidikan dengan validasi dan dialog ringkasan.
+[![CI](https://github.com/Vindicatree/my-portfolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/Vindicatree/my-portfolio_mobile/actions/workflows/main.yaml)
+
+Aplikasi portofolio pribadi berbasis Flutter yang terhubung ke backend Django REST Framework. Bagian **Pengalaman** dapat dibaca publik; penambahan pengalaman memerlukan login dengan token.
 
 ## Menjalankan proyek
 
-Pastikan Flutter SDK terpasang dan perangkat atau emulator sudah tersedia. Dari folder proyek, jalankan:
+Pastikan Flutter SDK yang memenuhi constraint di `pubspec.yaml` dan perangkat atau emulator tersedia. Dari folder proyek, jalankan:
 
 ```bash
 flutter pub get
-flutter run
+dart run build_runner build --delete-conflicting-outputs
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
-Untuk memeriksa masalah statis pada kode, jalankan:
+`10.0.2.2` adalah alamat host komputer dari Android Emulator. Untuk Chrome dengan Django lokal, gunakan:
 
 ```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Untuk memformat dan memeriksa kode secara lokal:
+
+```bash
+dart format --output=none --set-exit-if-changed lib
 flutter analyze
 ```
+
+Backend Django: [Vindicatree/myportofolio](https://github.com/Vindicatree/myportofolio). Base URL deployment yang dipakai workflow CI adalah `https://nathanael-orrick-myportofolio.pws.cs.ui.ac.id`; endpoint bagian Pengalaman adalah `/api/v1/experiences/`. Untuk mencoba lokal, jalankan backend dengan `python manage.py runserver`.
+
+Workflow GitHub Actions menjalankan pemeriksaan Flutter dan membangun APK release. APK tersedia pada artefak `app-release-apk` di halaman Actions untuk workflow yang berhasil.
 
 ## Struktur kode
 
 - `lib/main.dart` menginisialisasi aplikasi, tema, dan `MaterialApp`.
 - `lib/screens/menu.dart` berisi halaman utama, kartu identitas (`InfoCard`), dan model data aksi (`ItemHomepage`).
-- `lib/screens/project_form.dart` berisi form tambah proyek, validasi, serta dialog konfirmasi data.
+- `lib/screens/experience_form.dart` berisi form tambah pengalaman, validasi, pengiriman data terautentikasi, serta konfirmasi.
 - `lib/screens/education_form.dart` berisi form pendidikan, validasi input dan rentang tanggal, serta dialog ringkasan.
 - `lib/widgets/left_drawer.dart` berisi drawer untuk berpindah antara halaman utama, form proyek, dan form pendidikan.
 - `lib/widgets/project_card.dart` berisi kartu aksi (`ItemCard`) dan navigasi ke form dari halaman utama.
+- `lib/screens/experience_list_screen.dart` dan `experience_detail_screen.dart` menampilkan daftar publik dan detail pengalaman.
+- `lib/services/api_client.dart` menangani komunikasi API; `lib/services/auth_state.dart` menyimpan status token selama aplikasi berjalan.
 
 ## Tugas 7
 
@@ -77,4 +93,18 @@ Perubahan Tugas 8 dapat dipisahkan menjadi commit deskriptif berikut:
 1. `add education form with validation and summary`
 2. `add education form navigation from home and drawer`
 3. `document task 8 reflections and AI usage`
+
+### Assignment 9
+
+1. Model `Experience` memetakan properti Dart ke field JSON DRF, jadi saya tidak perlu menyusun `Map` dan nama field secara manual di widget. `fieldRename: FieldRename.snake` mengubah `startedAt` menjadi `started_at`. `id` memakai `includeToJson: false` karena nilainya dibuat server. Tanpa pemetaan ini, tanggal bisa terkirim dengan nama yang salah dan tidak terbaca backend.
+
+2. Future GET dibuat di `initState()` agar rebuild layar tidak mengirim request yang sama berulang kali. `ApiException` menyimpan status respons, sehingga aplikasi bisa membedakan kegagalan biasa dari 401. Kalau kegagalan hanya dikembalikan sebagai `null`, penyebabnya lebih sulit diketahui dan ditangani.
+
+3. `SessionAuthentication` memakai sesi dan cookie browser, seperti saat masuk ke situs Django. `TokenAuthentication` memakai token pada header `Authorization`, cara yang digunakan aplikasi Flutter untuk meminta akses ke API. Backend tetap menyediakan session authentication agar login di situs dan Django Admin tetap berfungsi.
+
+4. Job `build` memakai `very_good_workflows` untuk memasang dependency, menjalankan code generation, memeriksa format dan analyzer, lalu menjalankan test. Job `build_apk` membangun APK release dan mengunggahnya sebagai `app-release-apk`. File `*.g.dart` tidak disimpan di Git karena dapat dibuat dari model sumber. CI membuat file itu sebelum memeriksa dan membangun aplikasi.
+
+#### Penggunaan AI pada Tugas 9
+
+Saya menggunakan OpenAI Codex untuk merangkum checklist Tugas 9 dan membandingkannya dengan proyek. Dengan PDF dan kode proyek sebagai konteks, saya meminta bantuan untuk meng-highlight bagian yang perlu gua ganti/fokuskan dalam tugas 9.
 
